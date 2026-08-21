@@ -8,12 +8,15 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Dashboard Mama Gio</title>
+    <title>Dashboard Mama Gio (3D Edition)</title>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <style>
 
@@ -23,20 +26,41 @@
             --bg: #f0f2f5;
         }
 
+        /* 
+         * PERUBAHAN UNTUK 3D:
+         * Background body dibuat transparan agar canvas WebGL di belakangnya terlihat.
+         */
         body {
             margin: 0;
             display: flex;
-            background: var(--bg);
+            background: transparent !important;
             font-family: 'Segoe UI', sans-serif;
             min-height: 100vh;
+            position: relative;
+        }
+
+        /* 
+         * CONTAINER WEBGL 3D BACKGROUND
+         */
+        #webgl-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
         }
 
         .sidebar {
             width: 220px;
-            background: var(--sidebar);
+            background: rgba(26, 42, 71, 0.95);
+            backdrop-filter: blur(10px);
             color: white;
             flex-shrink: 0;
             padding: 20px 0;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.15);
+            z-index: 10;
         }
 
         .sidebar h2 {
@@ -45,6 +69,7 @@
             font-size: 1.1rem;
             margin-bottom: 30px;
             letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
         }
 
         .nav-item {
@@ -53,24 +78,30 @@
             display: flex;
             align-items: center;
             cursor: pointer;
-            transition: 0.3s;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 4px 10px;
+            border-radius: 10px;
         }
 
         .nav-item:hover {
-            background: #2c3e50;
+            background: rgba(44, 62, 80, 0.8);
             color: white;
+            transform: translateX(5px);
         }
 
         .nav-item.active {
-            background: #2c3e50;
+            background: linear-gradient(135deg, #2c3e50, #1e2b37);
             color: var(--primary);
             border-left: 4px solid var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
 
         .main {
             flex-grow: 1;
             padding: 20px;
             overflow-y: auto;
+            position: relative;
+            z-index: 1;
         }
 
         .page-content {
@@ -88,27 +119,58 @@
             margin-bottom: 20px;
         }
 
+        /* 
+         * EFEK 3D PADA KARTU STATISTIK (GLASSMORPHISM & FLOATING)
+         */
         .stat-card {
-            background: white;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08), inset 0 1px 1px rgba(255,255,255,0.8);
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 18px 35px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255,255,255,0.9);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1rem;
         }
 
         .stat-card p {
             margin: 10px 0 0;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
 
+        /* 
+         * EFEK 3D INPUT BOX
+         */
         .input-box {
-            background: white;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
             padding: 20px;
-            border-radius: 12px;
+            border-radius: 16px;
             margin-bottom: 20px;
-            border-top: 4px solid var(--primary);
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 5px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08), inset 0 1px 1px rgba(255,255,255,0.8);
+            border-left: 1px solid rgba(255,255,255,0.4);
+            border-right: 1px solid rgba(255,255,255,0.4);
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            transition: all 0.3s ease;
+        }
+
+        .input-box:hover {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
         }
 
         .input-row {
@@ -120,41 +182,64 @@
         input {
             flex: 1;
             padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.2s;
         }
 
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.15);
+            background: white;
+        }
+
+        /* TOMBOL 3D TAKTIL (MEMANTUL SAAT DITEKAN) */
         .btn-save {
-            background: #e74c3c;
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
             color: white;
             border: none;
             padding: 10px 25px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-weight: bold;
             cursor: pointer;
-            transition: 0.3s;
+            box-shadow: 0 4px 0 #962d22, 0 6px 12px rgba(231, 76, 60, 0.3);
+            transition: all 0.1s ease;
+        }
+
+        .btn-save:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #962d22, 0 2px 5px rgba(231, 76, 60, 0.3);
         }
 
         .btn-mic-input {
-            background: #f1f5f9;
-            color: #64748b;
-            border: 1px solid #ddd;
+            background: linear-gradient(145deg, #ffffff, #e2e8f0);
+            color: #475569;
+            border: 1px solid #cbd5e1;
             padding: 10px 18px;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: 0.3s;
+            box-shadow: 0 3px 0 #cbd5e1, 0 4px 8px rgba(0,0,0,0.05);
+            transition: all 0.1s ease;
             font-size: 1.1rem;
         }
 
         .btn-mic-input:hover {
-            background: #e2e8f0;
+            background: #ffffff;
             color: #e74c3c;
+        }
+
+        .btn-mic-input:active {
+            transform: translateY(3px);
+            box-shadow: 0 0px 0 #cbd5e1;
         }
 
         .btn-mic-input.listening {
             background: #e74c3c;
             color: white;
             border-color: #e74c3c;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.6);
             animation: pulse 1s infinite;
         }
 
@@ -165,11 +250,18 @@
         }
 
         .table-card {
-            background: white;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255, 255, 255, 0.4);
             margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .table-card:hover {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.12);
         }
 
         .page-header {
@@ -178,6 +270,7 @@
         .page-header h2 {
             margin: 0 0 5px 0;
             color: #1a2a47;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
         .page-header p {
             margin: 0;
@@ -193,7 +286,7 @@
         }
 
         th {
-            background: #f8f9fa;
+            background: rgba(248, 249, 250, 0.8);
             text-align: left;
             padding: 12px;
             border-bottom: 2px solid #eee;
@@ -208,45 +301,59 @@
         }
 
         .summary-row {
-            background: #fff3e0;
+            background: rgba(255, 243, 224, 0.9);
             font-weight: bold;
         }
 
         .tipe-badge {
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
             font-size: 0.85rem;
             font-weight: bold;
             display: inline-block;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
         }
         .tipe-omzet {
             background: #d1fae5;
             color: #059669;
+            border: 1px solid #a7f3d0;
         }
         .tipe-biaya {
             background: #fee2e2;
             color: #dc2626;
+            border: 1px solid #fca5a5;
         }
 
         .ai-card {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
             padding: 20px;
-            border-radius: 12px;
-            border-left: 5px solid #6c5ce7;
+            border-radius: 16px;
+            border-left: 6px solid #6c5ce7;
             margin-top: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-top: 1px solid rgba(255,255,255,0.4);
+            border-right: 1px solid rgba(255,255,255,0.4);
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            transition: all 0.3s ease;
+        }
+
+        .ai-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 30px rgba(108, 92, 231, 0.15);
         }
 
         .ai-text {
-            background: #f9f9ff;
+            background: rgba(249, 249, 255, 0.9);
             padding: 15px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 0.9rem;
             color: #2d3436;
             line-height: 1.6;
             white-space: pre-line;
             border: 1px dashed #6c5ce7;
             margin-top: 10px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
         }
 
         @media (max-width: 768px) {
@@ -258,6 +365,7 @@
                 display: flex;
                 justify-content: space-around;
                 padding: 10px 0;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.15);
             }
             .sidebar h2 {
                 display: none;
@@ -272,6 +380,9 @@
 </head>
 
 <body>
+
+    <!-- CANVAS UNTUK 3D CANVAS BACKGROUND -->
+    <div id="webgl-bg"></div>
 
     <div class="sidebar">
         <h2>MAMA GIO ADMIN</h2>
@@ -316,7 +427,7 @@
                 </div>
             </div>
 
-            <div style="background:white; padding:20px; border-radius:12px; display: flex; flex-direction: column; align-items: center;">
+            <div style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); padding:20px; border-radius:16px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border: 1px solid rgba(255,255,255,0.4);">
                 <h3 id="pieChartTitle" style="margin-top:0; color:#2c3e50; font-size:1.1rem; font-weight:bold;">
                     Omzet = 0% vs Biaya = 0%
                 </h3>
@@ -326,7 +437,7 @@
             </div>
 
             <div class="ai-card">
-                <b><i class="fas fa-robot"></i> 📊 Laporan Strategi AI Mama Gio</b>
+                <b><i class="fas fa-robot"></i> 🤖 Laporan Strategi AI Mama Gio</b>
                 <div id="aiAnalysisText" class="ai-text">
                     Menganalisa data...
                 </div>
@@ -375,6 +486,110 @@
 
     </div>
 
+<!-- SCRIPT 1: THREE.JS BACKGROUND ENGINE (RINGAN & MODERN) -->
+<script>
+    const scene = new THREE.Scene();
+    
+    // Warna dasar background abu-biru elegan
+    scene.background = new THREE.Color(0xebf0f5); 
+    scene.fog = new THREE.FogExp2(0xebf0f5, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('webgl-bg').appendChild(renderer.domElement);
+
+    // BENTUK 3D FINANSIAL MENGAMBANG (Koin, Cincin Data, Prism)
+    const objects = [];
+    const objectCount = 30;
+
+    // Warna branding (Orange Admin, Teal Omzet, Red Biaya, Blue Profit)
+    const materials = [
+        new THREE.MeshStandardMaterial({ color: 0xff9800, roughness: 0.3, metalness: 0.2 }), // Orange Primary
+        new THREE.MeshStandardMaterial({ color: 0x1abc9c, roughness: 0.2, metalness: 0.1 }), // Teal Omzet
+        new THREE.MeshStandardMaterial({ color: 0x3498db, roughness: 0.3, metalness: 0.2 }), // Blue Profit
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.1 })  // Crystal White
+    ];
+
+    const geometries = [
+        new THREE.CylinderGeometry(0.7, 0.7, 0.15, 32), // Mirip Koin
+        new THREE.TorusGeometry(0.6, 0.18, 16, 32),      // Ring Data Chart
+        new THREE.IcosahedronGeometry(0.7, 0),           // Crystal Data Point
+        new THREE.BoxGeometry(0.7, 0.7, 0.7)             // Cube Block
+    ];
+
+    for (let i = 0; i < objectCount; i++) {
+        const geo = geometries[Math.floor(Math.random() * geometries.length)];
+        const mat = materials[Math.floor(Math.random() * materials.length)];
+        const mesh = new THREE.Mesh(geo, mat);
+
+        mesh.position.x = (Math.random() - 0.5) * 35;
+        mesh.position.y = (Math.random() - 0.5) * 35;
+        mesh.position.z = (Math.random() - 0.5) * 15 - 5;
+
+        mesh.rotation.x = Math.random() * Math.PI;
+        mesh.rotation.y = Math.random() * Math.PI;
+
+        mesh.userData = {
+            rotSpeedX: (Math.random() - 0.5) * 0.008,
+            rotSpeedY: (Math.random() - 0.5) * 0.008,
+            startY: mesh.position.y
+        };
+
+        const edges = new THREE.EdgesGeometry(geo);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1 }));
+        mesh.add(line);
+
+        scene.add(mesh);
+        objects.push(mesh);
+    }
+
+    // LIGHTING
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    directionalLight.position.set(10, 15, 10);
+    scene.add(directionalLight);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+    scene.add(ambientLight);
+
+    const pointLight = new THREE.PointLight(0xff9800, 2, 30);
+    pointLight.position.set(-10, -10, 5);
+    scene.add(pointLight);
+
+    camera.position.z = 12;
+
+    function animate3D() {
+        requestAnimationFrame(animate3D);
+
+        objects.forEach((obj) => {
+            obj.rotation.x += obj.userData.rotSpeedX;
+            obj.rotation.y += obj.userData.rotSpeedY;
+
+            const time = Date.now() * 0.0012;
+            obj.position.y = obj.userData.startY + Math.sin(time + obj.userData.startY) * 1.5;
+        });
+
+        scene.rotation.y += 0.0003;
+        renderer.render(scene, camera);
+    }
+    animate3D();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Parallax halus saat scroll panel main
+    document.querySelector('.main').addEventListener('scroll', (e) => {
+        const scrollY = e.target.scrollTop;
+        camera.position.y = -(scrollY * 0.005);
+    });
+</script>
+
+<!-- SCRIPT 2: ORIGINAL JAVASCRIPT LOGIC (DIPERTAHANKAN 100%) -->
 <script>
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdg_8Wp4EuWGgNoBuUyEWA3onURiKGe8iuhhgzU_QFPFHRnz9q_DdnFSCKd0zwaZ2Q/exec";
@@ -461,8 +676,9 @@ function showPieChart(omzet, biaya) {
             datasets: [{
                 data: [omzet, biaya],
                 backgroundColor: ['#1abc9c', '#e74c3c'],
-                hoverOffset: 4,
-                borderWidth: 2
+                hoverOffset: 8,
+                borderWidth: 3,
+                borderColor: '#ffffff'
             }]
         },
         options: {
@@ -640,13 +856,13 @@ function renderChartBulanan(monthlyStats) {
                     label: 'Pemasukan',
                     data: dataOmzet,
                     backgroundColor: '#3b82f6',
-                    borderRadius: 4
+                    borderRadius: 6
                 },
                 {
                     label: 'Pengeluaran',
                     data: dataBiaya,
                     backgroundColor: '#ef4444',
-                    borderRadius: 4
+                    borderRadius: 6
                 }
             ]
         },
@@ -738,3 +954,5 @@ fetchData();
 
 </body>
 </html>
+
+print("File generated: dashboard_mama_gio_3d.html")
