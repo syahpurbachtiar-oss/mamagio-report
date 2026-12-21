@@ -581,50 +581,8 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.getElementById('webgl-bg').appendChild(renderer.domElement);
 
-    // BENTUK 3D FINANSIAL MENGAMBANG (Koin, Cincin Data, Prism)
+    // Ornamen 3D mengambang dihapus (latar polos)
     const objects = [];
-    const objectCount = 30;
-
-    // Warna branding (Orange Admin, Teal Omzet, Red Biaya, Blue Profit)
-    const materials = [
-        new THREE.MeshStandardMaterial({ color: 0xff9800, roughness: 0.3, metalness: 0.2 }), // Orange Primary
-        new THREE.MeshStandardMaterial({ color: 0x1abc9c, roughness: 0.2, metalness: 0.1 }), // Teal Omzet
-        new THREE.MeshStandardMaterial({ color: 0x3498db, roughness: 0.3, metalness: 0.2 }), // Blue Profit
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.1 })  // Crystal White
-    ];
-
-    const geometries = [
-        new THREE.CylinderGeometry(0.7, 0.7, 0.15, 32), // Mirip Koin
-        new THREE.TorusGeometry(0.6, 0.18, 16, 32),      // Ring Data Chart
-        new THREE.IcosahedronGeometry(0.7, 0),           // Crystal Data Point
-        new THREE.BoxGeometry(0.7, 0.7, 0.7)             // Cube Block
-    ];
-
-    for (let i = 0; i < objectCount; i++) {
-        const geo = geometries[Math.floor(Math.random() * geometries.length)];
-        const mat = materials[Math.floor(Math.random() * materials.length)];
-        const mesh = new THREE.Mesh(geo, mat);
-
-        mesh.position.x = (Math.random() - 0.5) * 35;
-        mesh.position.y = (Math.random() - 0.5) * 35;
-        mesh.position.z = (Math.random() - 0.5) * 15 - 5;
-
-        mesh.rotation.x = Math.random() * Math.PI;
-        mesh.rotation.y = Math.random() * Math.PI;
-
-        mesh.userData = {
-            rotSpeedX: (Math.random() - 0.5) * 0.008,
-            rotSpeedY: (Math.random() - 0.5) * 0.008,
-            startY: mesh.position.y
-        };
-
-        const edges = new THREE.EdgesGeometry(geo);
-        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.1 }));
-        mesh.add(line);
-
-        scene.add(mesh);
-        objects.push(mesh);
-    }
 
     // LIGHTING
     const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -797,7 +755,7 @@ function renderLaporanHarian(data) {
     const isHariIni = tgl === lhHariIni();
     document.getElementById('lhTanggal').innerHTML =
         `${HARI[new Date(y, m - 1, d).getDay()]}, ${d} ${BLN[m - 1]} ${y}` +
-        `<span class="lh-tag">${isHariIni ? 'HARI INI' : (tgl === terbaru ? 'DATA TERAKHIR' : 'ARSIP')}</span>`;
+        (isHariIni || tgl === terbaru ? `<span class="lh-tag">${isHariIni ? 'HARI INI' : 'DATA TERAKHIR'}</span>` : '');
 
     const inc = data.filter(r => r.isOmzet && lhNorm(r.tanggal) === tgl);
     const out = data.filter(r => !r.isOmzet && lhNorm(r.tanggal) === tgl);
@@ -851,7 +809,6 @@ function renderLaporanHarian(data) {
     const medal = ['🥇', '🥈', '🥉'];
 
     body.innerHTML = `
-        <div class="lh-section-title">Ringkasan Eksekutif (${isHariIni ? 'Hari Ini' : 'Tanggal Ini'})</div>
         <div class="lh-kpis">
             ${kpi('fa-receipt', 'Total Transaksi', inc.length + ' transaksi', '#6366f1')}
             ${kpi('fa-arrow-down', 'Total Pemasukan', lhRp(masuk), '#10b981')}
