@@ -324,36 +324,111 @@
             border: 1px solid #fca5a5;
         }
 
-        .ai-card {
-            background: rgba(255, 255, 255, 0.88);
+        /* LAPORAN HARIAN WARUNG */
+        .lh-card {
+            background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(12px);
-            padding: 20px;
-            border-radius: 16px;
-            border-left: 6px solid #6c5ce7;
-            margin-top: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            border-top: 1px solid rgba(255,255,255,0.4);
-            border-right: 1px solid rgba(255,255,255,0.4);
-            border-bottom: 1px solid rgba(255,255,255,0.4);
-            transition: all 0.3s ease;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08), inset 0 1px 1px rgba(255,255,255,0.8);
+            border: 1px solid rgba(255, 255, 255, 0.4);
         }
-
-        .ai-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 15px 30px rgba(108, 92, 231, 0.15);
+        .lh-head {
+            background: linear-gradient(135deg, #1a2a47 0%, #2c3e66 60%, #ff9800 160%);
+            color: #fff;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-
-        .ai-text {
-            background: rgba(249, 249, 255, 0.9);
-            padding: 15px;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            color: #2d3436;
-            line-height: 1.6;
-            white-space: pre-line;
-            border: 1px dashed #6c5ce7;
-            margin-top: 10px;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        .lh-head h2 { margin: 0; font-size: 1.25rem; letter-spacing: .5px; }
+        .lh-head h2 i { color: var(--primary); margin-right: 8px; }
+        .lh-date { margin-top: 4px; font-size: .9rem; color: #cbd5e1; }
+        .lh-live {
+            display: flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 12px; border-radius: 999px; font-size: .8rem; color: #e2e8f0;
+        }
+        .lh-ctrl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .lh-nav { display: flex; gap: 6px; }
+        .lh-nav button {
+            background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 10px; padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: .82rem;
+            transition: all .15s ease;
+        }
+        .lh-nav button:hover:not(:disabled) { background: var(--primary); border-color: var(--primary); }
+        .lh-nav button:active:not(:disabled) { transform: translateY(2px); }
+        .lh-nav button:disabled { opacity: .35; cursor: default; }
+        .lh-nav button.on { background: var(--primary); border-color: var(--primary); }
+        .lh-tag {
+            display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px;
+            font-size: .72rem; font-weight: 700; vertical-align: middle;
+            background: rgba(255,152,0,.2); color: #ffcc80;
+        }
+        .lh-dot {
+            width: 9px; height: 9px; border-radius: 50%; background: #22c55e;
+            box-shadow: 0 0 0 0 rgba(34,197,94,.7); animation: lhPing 1.6s infinite;
+        }
+        @keyframes lhPing {
+            0% { box-shadow: 0 0 0 0 rgba(34,197,94,.7); }
+            70% { box-shadow: 0 0 0 9px rgba(34,197,94,0); }
+            100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+        }
+        .lh-body { padding: 22px 24px 24px; }
+        .lh-section-title {
+            font-size: .8rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+            color: #64748b; margin: 0 0 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .lh-section-title::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+        .lh-kpis {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px; margin-bottom: 26px;
+        }
+        .lh-kpi {
+            background: #fff; border-radius: 14px; padding: 14px 16px;
+            border: 1px solid #eef2f7; position: relative; overflow: hidden;
+            box-shadow: 0 4px 12px rgba(15,23,42,.04);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .lh-kpi:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(15,23,42,.1); }
+        .lh-kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+        .lh-kpi .lbl { font-size: .78rem; color: #64748b; display: flex; align-items: center; gap: 6px; }
+        .lh-kpi .lbl i { color: var(--c); }
+        .lh-kpi .val { margin-top: 6px; font-size: 1.35rem; font-weight: 800; color: #0f172a; }
+        .lh-kpi .val.pos { color: #059669; }
+        .lh-kpi .val.neg { color: #dc2626; }
+        .lh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        .lh-prod { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+        .lh-prod:last-child { border-bottom: none; }
+        .lh-medal { font-size: 1.6rem; width: 36px; text-align: center; }
+        .lh-prod-main { flex: 1; min-width: 0; }
+        .lh-prod-top { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; color: #1e293b; }
+        .lh-prod-top span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lh-prod-top span:last-child { color: #059669; white-space: nowrap; }
+        .lh-bar { height: 8px; background: #f1f5f9; border-radius: 99px; margin-top: 7px; overflow: hidden; }
+        .lh-bar > div { height: 100%; border-radius: 99px; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+        .lh-bar .orange { background: linear-gradient(90deg, #ffb74d, #ff9800); }
+        .lh-pct { font-size: .75rem; color: #64748b; margin-top: 4px; }
+        .lh-hour { display: grid; grid-template-columns: 92px 1fr 104px; align-items: center; gap: 10px; padding: 7px 0; }
+        .lh-hour .jam { font-size: .85rem; font-weight: 600; color: #334155; font-variant-numeric: tabular-nums; }
+        .lh-hour .lh-bar { margin-top: 0; height: 22px; border-radius: 8px; }
+        .lh-hour .lh-bar > div {
+            border-radius: 8px; color: #fff; font-size: .75rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+            box-sizing: border-box; min-width: 28px;
+        }
+        .lh-hour .ramai { background: linear-gradient(90deg, #f87171, #dc2626); }
+        .lh-hour .biasa { background: linear-gradient(90deg, #6ee7b7, #10b981); }
+        .lh-badge { font-size: .72rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-align: center; }
+        .lh-badge.ramai { background: #fee2e2; color: #b91c1c; }
+        .lh-badge.biasa { background: #d1fae5; color: #047857; }
+        .lh-empty { text-align: center; padding: 30px 10px; color: #94a3b8; }
+        .lh-empty i { font-size: 2.2rem; display: block; margin-bottom: 10px; color: #cbd5e1; }
+        @media (max-width: 900px) {
+            .lh-grid { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 768px) {
@@ -427,19 +502,23 @@
                 </div>
             </div>
 
-            <div style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); padding:20px; border-radius:16px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border: 1px solid rgba(255,255,255,0.4);">
-                <h3 id="pieChartTitle" style="margin-top:0; color:#2c3e50; font-size:1.1rem; font-weight:bold;">
-                    Omzet = 0% vs Biaya = 0%
-                </h3>
-                <div style="position: relative; height: 300px; width: 100%;">
-                    <canvas id="chartUtama"></canvas>
+            <div class="lh-card">
+                <div class="lh-head">
+                    <div>
+                        <h2><i class="fas fa-store"></i>Laporan Harian Warung</h2>
+                        <div class="lh-date" id="lhTanggal">-</div>
+                    </div>
+                    <div class="lh-ctrl">
+                        <div class="lh-nav">
+                            <button id="lhPrev" onclick="geserTanggal(-1)" title="Tanggal sebelumnya"><i class="fas fa-chevron-left"></i></button>
+                            <button id="lhLatest" onclick="geserTanggal(0)" title="Tampilkan data terbaru">Terbaru</button>
+                            <button id="lhNext" onclick="geserTanggal(1)" title="Tanggal berikutnya"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <div class="lh-live"><span class="lh-dot"></span><span id="lhUpdate">Memuat data...</span></div>
+                    </div>
                 </div>
-            </div>
-
-            <div class="ai-card">
-                <b><i class="fas fa-robot"></i> 🤖 Laporan Strategi AI Mama Gio</b>
-                <div id="aiAnalysisText" class="ai-text">
-                    Menganalisa data...
+                <div class="lh-body" id="lhBody">
+                    <div class="lh-empty"><i class="fas fa-spinner fa-spin"></i>Memuat laporan...</div>
                 </div>
             </div>
 
@@ -594,7 +673,6 @@
 
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzdg_8Wp4EuWGgNoBuUyEWA3onURiKGe8iuhhgzU_QFPFHRnz9q_DdnFSCKd0zwaZ2Q/exec";
 
-let myChartUtama;
 let myChartBulanan;
 
 function switchPage(pageId, element) {
@@ -632,7 +710,7 @@ async function fetchData() {
 
         updateDashboard(cleanData);
         renderDetailCashFlow(cleanData);
-        generateAI(cleanData);
+        renderLaporanHarian(cleanData);
     } catch(e) {
         console.error(e);
     }
@@ -650,107 +728,162 @@ function updateDashboard(data) {
     document.getElementById('txtOmzet').innerText = "Rp " + o.toLocaleString('id-ID');
     document.getElementById('txtBiaya').innerText = "Rp " + b.toLocaleString('id-ID');
     document.getElementById('txtProfit').innerText = "Rp " + (o - b).toLocaleString('id-ID');
-
-    showPieChart(o, b);
 }
 
-function showPieChart(omzet, biaya) {
-    const total = omzet + biaya;
-    let pctOmzet = 0;
-    let pctBiaya = 0;
+/* ===== LAPORAN HARIAN WARUNG ===== */
+let lhData = [];
+let lhTanggal = null; // null = ikut tanggal terbaru yang ada datanya
 
-    if (total > 0) {
-        pctOmzet = ((omzet / total) * 100).toFixed(1);
-        pctBiaya = ((biaya / total) * 100).toFixed(1);
-    }
-
-    document.getElementById('pieChartTitle').innerText = `Omzet = ${pctOmzet}% vs Biaya = ${pctBiaya}%`;
-
-    const ctx = document.getElementById('chartUtama').getContext('2d');
-    if(myChartUtama) myChartUtama.destroy();
-
-    myChartUtama = new Chart(ctx, {
-        type: 'pie',
-        data: {
-            labels: ['Pemasukan (Omzet)', 'Pengeluaran (Biaya)'],
-            datasets: [{
-                data: [omzet, biaya],
-                backgroundColor: ['#1abc9c', '#e74c3c'],
-                hoverOffset: 8,
-                borderWidth: 3,
-                borderColor: '#ffffff'
-            }]
-        },
-        options: {
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'bottom' }
-            }
-        }
-    });
+function lhNorm(t) {
+    const p = String(t || '').trim().split(/[/\-]/).map(x => parseInt(x));
+    if (p.length < 3 || p.some(isNaN)) return '';
+    return p[0] > 31 ? `${p[2]}/${p[1]}/${p[0]}` : `${p[0]}/${p[1]}/${p[2]}`;
+}
+function lhKey(t) { const [d, m, y] = t.split('/').map(Number); return y * 10000 + m * 100 + d; }
+function lhRp(n) { return 'Rp ' + (n < 0 ? '-' : '') + Math.abs(Math.round(n)).toLocaleString('id-ID'); }
+function lhEsc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function lhHariIni() {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date());
+    const v = k => p.find(x => x.type === k).value;
+    return `${+v('day')}/${+v('month')}/${v('year')}`;
+}
+function lhDaftarTanggal() {
+    return [...new Set(lhData.map(d => lhNorm(d.tanggal)).filter(Boolean))].sort((a, b) => lhKey(a) - lhKey(b));
 }
 
-function generateAI(data) {
-    let produkPalingLaku = {};
-    let totalO = 0;
-    let totalB = 0;
-    let totalNabungMurni = 0; // Keranjang khusus untuk menghitung tabungan
+function geserTanggal(arah) {
+    const list = lhDaftarTanggal();
+    if (!list.length) return;
+    if (arah === 0) { lhTanggal = null; }
+    else {
+        const cur = lhTanggal || list[list.length - 1];
+        const i = list.indexOf(cur) + arah;
+        if (i < 0 || i >= list.length) return;
+        lhTanggal = (i === list.length - 1) ? null : list[i];
+    }
+    renderLaporanHarian(lhData);
+}
 
-    data.forEach(d => {
-        // Logika SUMIF untuk Nabung: Cari baris yang namanya mengandung kata "nabung"
-        if(d.nama && d.nama.toLowerCase().includes('nabung')) {
-            totalNabungMurni += d.nomHarga;
-        }
+// Produk dipecah per item: omzet transaksi campuran dibagi proporsional ke qty x harga satuan.
+// Harga satuan: dari nama (Rp5.000 / 3k), else median 5 transaksi produk-tunggal terakhir, else bagi rata per pcs.
+function lhItems(s) { return [...String(s || '').matchAll(/\s*,?\s*(.+?)\s*\((\d+)\s*pcs\)/gi)].map(m => [m[1].trim(), +m[2]]); }
+function lhLabel(k) { return k.replace(/\s*Rp[\d.]+/gi, '').trim(); }
 
-        if(d.isOmzet) {
-            totalO += d.nomHarga;
-            if(d.nama) {
-                let items = d.nama.split(',');
-                items.forEach(item => {
-                    let namaBersih = item.replace(/\s*\(.*?\)/g, '').trim().toUpperCase();
-                    if(namaBersih !== '' && namaBersih !== '-') {
-                        produkPalingLaku[namaBersih] = (produkPalingLaku[namaBersih] || 0) + 1;
-                    }
-                });
-            }
-        } else {
-            totalB += d.nomHarga;
-        }
-    });
+function renderLaporanHarian(data) {
+    lhData = data;
+    const list = lhDaftarTanggal();
+    const terbaru = list[list.length - 1];
+    if (lhTanggal && !list.includes(lhTanggal)) lhTanggal = null;
+    const tgl = lhTanggal || terbaru;
+    const now = new Date();
+    document.getElementById('lhUpdate').innerText = 'Live · diperbarui ' + now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-    let sorted = Object.entries(produkPalingLaku).sort((a,b) => b[1]-a[1]);
-    
-    function toTitleCase(str) {
-        return str.replace(/\w\S*/g, function(txt){return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();});
+    const body = document.getElementById('lhBody');
+    const idx = list.indexOf(tgl);
+    document.getElementById('lhPrev').disabled = idx <= 0;
+    document.getElementById('lhNext').disabled = idx < 0 || idx >= list.length - 1;
+    document.getElementById('lhLatest').classList.toggle('on', !lhTanggal);
+
+    if (!tgl) {
+        document.getElementById('lhTanggal').innerText = '-';
+        body.innerHTML = '<div class="lh-empty"><i class="fas fa-inbox"></i>Belum ada data transaksi.</div>';
+        return;
     }
 
-    let unggulan = sorted.length > 0 ? toTitleCase(sorted[0][0]) : "-";
-    let kurangLaku = sorted.length > 1 ? toTitleCase(sorted[sorted.length-1][0]) : "-";
+    const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const [d, m, y] = tgl.split('/').map(Number);
+    const isHariIni = tgl === lhHariIni();
+    document.getElementById('lhTanggal').innerHTML =
+        `${HARI[new Date(y, m - 1, d).getDay()]}, ${d} ${BLN[m - 1]} ${y}` +
+        `<span class="lh-tag">${isHariIni ? 'HARI INI' : (tgl === terbaru ? 'DATA TERAKHIR' : 'ARSIP')}</span>`;
 
-    const daftarTanggal = [...new Set(data.filter(d => d.isOmzet).map(d => d.tanggal))];
-    const jumlahHari = daftarTanggal.length > 0 ? daftarTanggal.length : 1;
+    const inc = data.filter(r => r.isOmzet && lhNorm(r.tanggal) === tgl);
+    const out = data.filter(r => !r.isOmzet && lhNorm(r.tanggal) === tgl);
+    const masuk = inc.reduce((s, r) => s + r.nomHarga, 0);
+    const keluar = out.reduce((s, r) => s + r.nomHarga, 0);
+    const nabung = out.filter(r => String(r.nama || '').toLowerCase().includes('nabung')).reduce((s, r) => s + r.nomHarga, 0);
+    const net = masuk - keluar;
+    const pct = x => masuk ? Math.round(x / masuk * 100) + '%' : '-';
 
-    let omzetBulan = Math.round((totalO / jumlahHari) * 30);
-    let biayaBulan = Math.round((totalB / jumlahHari) * 30);
-    let profitTotal = totalO - totalB;
+    // harga satuan dari riwayat s/d tanggal laporan
+    const batas = lhKey(tgl), hist = {};
+    data.forEach(r => {
+        if (!r.isOmzet) return;
+        const t = lhNorm(r.tanggal); if (!t || lhKey(t) > batas) return;
+        const it = lhItems(r.nama);
+        if (it.length === 1 && it[0][1] > 0 && r.nomHarga > 0) (hist[it[0][0].toLowerCase()] = hist[it[0][0].toLowerCase()] || []).push([lhKey(t), r.nomHarga / it[0][1]]);
+    });
+    const harga = k => {
+        const m1 = k.match(/Rp\s*([\d.]+)/i); if (m1) return parseInt(m1[1].replace(/\./g, ''));
+        const m2 = k.match(/(\d+)\s*k\b/i); if (m2) return parseInt(m2[1]) * 1000;
+        const h = (hist[k.toLowerCase()] || []).slice(-5).map(x => x[1]).sort((a, b) => a - b);
+        return h.length ? h[Math.floor(h.length / 2)] : null;
+    };
+    const prod = {};
+    inc.forEach(r => {
+        let it = lhItems(r.nama); const tot = r.nomHarga;
+        if (!it.length) it = [[String(r.nama || '-').trim(), 1]];
+        const w = it.map(([k, q]) => [k, q, harga(k)]);
+        const kn = w.reduce((s, x) => s + (x[2] ? x[1] * x[2] : 0), 0);
+        const uq = w.reduce((s, x) => s + (x[2] ? 0 : x[1]), 0);
+        const tq = w.reduce((s, x) => s + x[1], 0);
+        w.forEach(([k, q, p]) => {
+            let v;
+            if (uq === 0) v = tot * q * p / kn;
+            else if (kn < tot) v = p ? q * p : (tot - kn) * q / uq;
+            else v = tot * q / tq;
+            prod[lhLabel(k)] = (prod[lhLabel(k)] || 0) + v;
+        });
+    });
+    const top = Object.entries(prod).sort((a, b) => b[1] - a[1]).slice(0, 3);
 
-    let hasilAnalisa =
-`Rata-rata Omzet/Bulan:
-Rp ${omzetBulan.toLocaleString('id-ID')}
- Rata-rata Biaya/Bulan:
-Rp ${biayaBulan.toLocaleString('id-ID')}
- Total Nabung:
-Rp ${totalNabungMurni.toLocaleString('id-ID')}
- Produk Terlaris:
-${unggulan}
- Produk Kurang Laku:
-${kurangLaku}
- Prediksi Omzet Bulan Depan:
-Rp ${omzetBulan.toLocaleString('id-ID')}
- Status Keuangan:
-${profitTotal > 0 ? 'Surplus (Aman)' : 'Defisit (Perlu Evaluasi)'}`;
+    const jam = {};
+    inc.forEach(r => { const h = parseInt(String(r.jamBersih).split(':')[0]); if (!isNaN(h)) jam[h] = (jam[h] || 0) + 1; });
+    const hs = Object.keys(jam).map(Number).sort((a, b) => a - b);
+    const avg = inc.length / (hs.length || 1);
+    const maxJam = Math.max(1, ...hs.map(h => jam[h]));
+    const p2 = n => String(n).padStart(2, '0');
 
-    document.getElementById('aiAnalysisText').innerText = hasilAnalisa;
+    const kpi = (icon, lbl, val, c, cls = '') =>
+        `<div class="lh-kpi" style="--c:${c}"><div class="lbl"><i class="fas ${icon}"></i>${lbl}</div><div class="val ${cls}">${val}</div></div>`;
+    const medal = ['🥇', '🥈', '🥉'];
+
+    body.innerHTML = `
+        <div class="lh-section-title">Ringkasan Eksekutif (${isHariIni ? 'Hari Ini' : 'Tanggal Ini'})</div>
+        <div class="lh-kpis">
+            ${kpi('fa-receipt', 'Total Transaksi', inc.length + ' transaksi', '#6366f1')}
+            ${kpi('fa-arrow-down', 'Total Pemasukan', lhRp(masuk), '#10b981')}
+            ${kpi('fa-arrow-up', 'Total Pengeluaran', lhRp(keluar), '#ef4444')}
+            ${kpi('fa-scale-balanced', 'Arus Kas Bersih', lhRp(net), net >= 0 ? '#10b981' : '#ef4444', net >= 0 ? 'pos' : 'neg')}
+            ${kpi('fa-percent', 'Margin Kotor', pct(net), '#3b82f6', masuk ? (net >= 0 ? 'pos' : 'neg') : '')}
+            ${kpi('fa-piggy-bank', 'Total Nabung', lhRp(nabung), '#ff9800')}
+        </div>
+        <div class="lh-grid">
+            <div>
+                <div class="lh-section-title">Produk Terlaris (3 Teratas)</div>
+                ${top.length ? top.map(([k, v], i) => `
+                    <div class="lh-prod">
+                        <div class="lh-medal">${medal[i]}</div>
+                        <div class="lh-prod-main">
+                            <div class="lh-prod-top"><span title="${lhEsc(k)}">${lhEsc(k)}</span><span>${lhRp(v)}</span></div>
+                            <div class="lh-bar"><div class="orange" style="width:${masuk ? Math.round(v / masuk * 100) : 0}%"></div></div>
+                            <div class="lh-pct">${pct(v)} dari pemasukan</div>
+                        </div>
+                    </div>`).join('') : '<div class="lh-empty"><i class="fas fa-box-open"></i>Belum ada penjualan.</div>'}
+            </div>
+            <div>
+                <div class="lh-section-title">Waktu Ramai vs Biasa</div>
+                ${hs.length ? hs.map(h => {
+                    const ramai = jam[h] >= avg;
+                    return `<div class="lh-hour">
+                        <div class="jam">${p2(h)}:00-${p2(h + 1)}:00</div>
+                        <div class="lh-bar"><div class="${ramai ? 'ramai' : 'biasa'}" style="width:${Math.round(jam[h] / maxJam * 100)}%">${jam[h]}</div></div>
+                        <div class="lh-badge ${ramai ? 'ramai' : 'biasa'}">${ramai ? '🔴 RAMAI' : '🟢 BIASA'}</div>
+                    </div>`;
+                }).join('') : '<div class="lh-empty"><i class="fas fa-clock"></i>Belum ada transaksi.</div>'}
+            </div>
+        </div>`;
 }
 
 function parseToTimestamp(tgl, jamStr) {
@@ -949,6 +1082,7 @@ function startVoicePengeluaran() {
 }
 
 fetchData();
+setInterval(fetchData, 60000); // refresh data tiap 60 detik tanpa reload halaman
 
 </script>
 
