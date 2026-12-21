@@ -755,7 +755,7 @@ function renderLaporanHarian(data) {
     const isHariIni = tgl === lhHariIni();
     document.getElementById('lhTanggal').innerHTML =
         `${HARI[new Date(y, m - 1, d).getDay()]}, ${d} ${BLN[m - 1]} ${y}` +
-        (isHariIni || tgl === terbaru ? `<span class="lh-tag">${isHariIni ? 'HARI INI' : 'DATA TERAKHIR'}</span>` : '');
+        (isHariIni ? '<span class="lh-tag">HARI INI</span>' : '');
 
     const inc = data.filter(r => r.isOmzet && lhNorm(r.tanggal) === tgl);
     const out = data.filter(r => !r.isOmzet && lhNorm(r.tanggal) === tgl);
