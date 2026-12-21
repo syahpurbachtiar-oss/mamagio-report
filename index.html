@@ -424,6 +424,7 @@
         .lh-hour .biasa { background: linear-gradient(90deg, #6ee7b7, #10b981); }
         .lh-badge { font-size: .72rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-align: center; }
         .lh-badge.ramai { background: #fee2e2; color: #b91c1c; }
+        .lh-bdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; }
         .lh-badge.biasa { background: #d1fae5; color: #047857; }
         .lh-empty { text-align: center; padding: 30px 10px; color: #94a3b8; }
         .lh-empty i { font-size: 2.2rem; display: block; margin-bottom: 10px; color: #cbd5e1; }
@@ -879,7 +880,7 @@ function renderLaporanHarian(data) {
                     return `<div class="lh-hour">
                         <div class="jam">${p2(h)}:00-${p2(h + 1)}:00</div>
                         <div class="lh-bar"><div class="${ramai ? 'ramai' : 'biasa'}" style="width:${Math.round(jam[h] / maxJam * 100)}%">${jam[h]}</div></div>
-                        <div class="lh-badge ${ramai ? 'ramai' : 'biasa'}">${ramai ? '🔴 RAMAI' : '🟢 BIASA'}</div>
+                        <div class="lh-badge ${ramai ? 'ramai' : 'biasa'}"><span class="lh-bdot"></span>${ramai ? 'RAMAI' : 'BIASA'}</div>
                     </div>`;
                 }).join('') : '<div class="lh-empty"><i class="fas fa-clock"></i>Belum ada transaksi.</div>'}
             </div>
