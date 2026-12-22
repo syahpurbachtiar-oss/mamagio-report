@@ -859,13 +859,9 @@ function renderLaporanHarian(data) {
     const laba = kini.laba;
 
     // panah banding hari dagang sebelumnya; naikBagus=false untuk pengeluaran
-    const banding = (cur, prev, naikBagus = true, selaluPersen = false) => {
+    const banding = (cur, prev, naikBagus = true) => {
         if (!lalu || prev === null || cur === null) return '';
         if (prev === 0) return cur === 0 ? '<div class="sub flat">= sama dgn kemarin</div>' : '';
-        if (!selaluPersen && (prev < 0) !== (cur < 0)) {
-            const bagusRp = (cur > prev) === naikBagus;
-            return `<div class="sub ${bagusRp ? 'up' : 'down'}">${cur > prev ? '▲' : '▼'} ${lhRp(Math.abs(cur - prev))} vs kemarin</div>`;
-        }
         const p = Math.round((cur - prev) / Math.abs(prev) * 100);
         if (p === 0) return '<div class="sub flat">= sama dgn kemarin</div>';
         const bagus = (p > 0) === naikBagus;
@@ -896,7 +892,7 @@ function renderLaporanHarian(data) {
             ${kpi('fa-receipt', 'Total Transaksi', inc.length + ' transaksi', '#6366f1', '', banding(kini.trx, lalu && lalu.trx))}
             ${kpi('fa-arrow-down', 'Total Pemasukan', lhRp(masuk), '#10b981', '', banding(kini.masuk, lalu && lalu.masuk))}
             ${kpi('fa-arrow-up', 'Total Pengeluaran', lhRp(keluar), '#ef4444', '', banding(kini.keluar, lalu && lalu.keluar, false))}
-            ${kpi('fa-scale-balanced', 'Arus Kas Bersih', lhRp(net), net >= 0 ? '#10b981' : '#ef4444', net >= 0 ? 'pos' : 'neg', banding(kini.net, lalu && lalu.net, true, true))}
+            ${kpi('fa-scale-balanced', 'Arus Kas Bersih', lhRp(net), net >= 0 ? '#10b981' : '#ef4444', net >= 0 ? 'pos' : 'neg', banding(kini.net, lalu && lalu.net))}
             ${laba === null
                 ? kpi('fa-coins', 'Laba (est.)', '-', '#3b82f6', '', '<div class="sub flat">HPP belum bisa dihitung</div>')
                 : kpi('fa-coins', laba < 0 ? 'Rugi (est.)' : 'Laba (est.)', lhRp(Math.abs(laba)), laba < 0 ? '#ef4444' : '#3b82f6', laba < 0 ? 'neg' : 'pos',
