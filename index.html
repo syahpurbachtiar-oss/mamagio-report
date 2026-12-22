@@ -428,6 +428,28 @@
         .lh-target-note { font-size: .78rem; color: #c2410c; margin-top: 7px; font-weight: 600; }
         .lh-target.done .lh-target-note { color: #047857; }
         .lh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        /* SARAN BELANJA & RINGKASAN */
+        .sb-card { margin-top: 20px; }
+        .sb-head { padding: 18px 24px 0; }
+        .sb-title { font-weight: 700; font-size: 1.05rem; color: #1a2a47; }
+        .sb-title i { color: var(--primary); margin-right: 8px; }
+        .sb-info { font-size: .78rem; color: #64748b; margin-top: 4px; }
+        .sb-body { padding: 14px 24px 22px; }
+        .sb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 18px; }
+        .sb-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #e2e8f0; }
+        .sb-no {
+            width: 24px; height: 24px; border-radius: 8px; background: #fff7ed; color: #c2410c;
+            font-size: .75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .sb-nama { flex: 1; min-width: 0; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sb-qty { font-weight: 800; color: #0f172a; white-space: nowrap; }
+        .sb-qty small { font-weight: 500; color: #64748b; }
+        .sb-more {
+            margin-top: 12px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa;
+            border-radius: 10px; padding: 8px 14px; font-weight: 600; font-size: .82rem; cursor: pointer;
+        }
+        .sb-more:hover { background: #ffedd5; }
+        .rk-kpis { margin-bottom: 0; }
         .lh-prod { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
         .lh-prod:last-child { border-bottom: none; }
         .lh-medal { font-size: 1.6rem; width: 36px; text-align: center; }
@@ -492,6 +514,9 @@
         <div class="nav-item active" onclick="switchPage('dashboard', this)">
             <i class="fas fa-th-large"></i> &nbsp; Dashboard
         </div>
+        <div class="nav-item" onclick="switchPage('ringkasan', this)">
+            <i class="fas fa-chart-line"></i> &nbsp; Ringkasan
+        </div>
         <div class="nav-item" onclick="switchPage('pengeluaran', this)">
             <i class="fas fa-wallet"></i> &nbsp; Cash Flow
         </div>
@@ -550,6 +575,52 @@
                 </div>
             </div>
 
+            <div class="lh-card sb-card">
+                <div class="sb-head">
+                    <div class="sb-title"><i class="fas fa-cart-shopping"></i>Saran Belanja Besok</div>
+                    <div class="sb-info" id="sbInfo"></div>
+                </div>
+                <div class="sb-body" id="sbBody">
+                    <div class="lh-empty"><i class="fas fa-spinner fa-spin"></i>Menghitung...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="ringkasan" class="page-content">
+            <div class="lh-card">
+                <div class="lh-head">
+                    <div>
+                        <h2><i class="fas fa-chart-line"></i>Ringkasan</h2>
+                        <div class="lh-date" id="rkPeriode">-</div>
+                    </div>
+                    <div class="lh-ctrl">
+                        <div class="lh-nav">
+                            <button id="rkTabMinggu" class="on" onclick="rkSetMode('minggu')">Mingguan</button>
+                            <button id="rkTabBulan" onclick="rkSetMode('bulan')">Bulanan</button>
+                        </div>
+                        <div class="lh-nav">
+                            <button id="rkPrev" onclick="rkGeser(-1)" title="Periode sebelumnya"><i class="fas fa-chevron-left"></i></button>
+                            <button id="rkNext" onclick="rkGeser(1)" title="Periode berikutnya"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="lh-body" id="rkBody">
+                    <div class="lh-empty"><i class="fas fa-spinner fa-spin"></i>Memuat ringkasan...</div>
+                </div>
+            </div>
+
+            <div class="lh-card sb-card">
+                <div class="sb-head">
+                    <div class="sb-title"><i class="fas fa-piggy-bank"></i>Tren Nabung Kumulatif</div>
+                    <div class="sb-info" id="rkNabungTotal"></div>
+                </div>
+                <div class="sb-body">
+                    <div style="position: relative; height: 260px; width: 100%;">
+                        <canvas id="chartNabung"></canvas>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div id="pengeluaran" class="page-content">
@@ -697,6 +768,7 @@ async function fetchData() {
         updateDashboard(cleanData);
         renderDetailCashFlow(cleanData);
         renderLaporanHarian(cleanData);
+        renderRingkasan(cleanData);
     } catch(e) {
         console.error(e);
     }
@@ -760,6 +832,7 @@ function renderLaporanHarian(data) {
     const list = lhDaftarTanggal();
     const terbaru = list[list.length - 1];
     if (lhTanggal && !list.includes(lhTanggal)) lhTanggal = null;
+    renderSaranBelanja(data, lhTanggal);
     const tgl = lhTanggal || terbaru;
     const now = new Date();
     document.getElementById('lhUpdate').innerText = 'Live · diperbarui ' + now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -924,6 +997,164 @@ function renderLaporanHarian(data) {
                 }).join('') : '<div class="lh-empty"><i class="fas fa-clock"></i>Belum ada transaksi.</div>'}
             </div>
         </div>`;
+}
+
+/* ===== SARAN BELANJA BESOK ===== */
+let sbSemua = false;
+function toggleSaranBelanja() { sbSemua = !sbSemua; renderSaranBelanja(lhData, lhTanggal); }
+
+function renderSaranBelanja(data, tglPilih) {
+    const el = document.getElementById('sbBody');
+    if (!el) return;
+    const tglOmzet = [...new Set(data.filter(r => r.isOmzet).map(r => lhNorm(r.tanggal)).filter(Boolean))].sort((a, b) => lhKey(a) - lhKey(b));
+    const batas = tglPilih ? lhKey(tglPilih) : Infinity;
+    const hari = tglOmzet.filter(t => lhKey(t) <= batas).slice(-7); // 7 hari dagang terakhir
+    document.getElementById('sbInfo').innerText = hari.length
+        ? `Rata-rata ${hari.length} hari dagang terakhir (${hari[0]} – ${hari[hari.length - 1]}) + 10% cadangan`
+        : '';
+    if (!hari.length) { el.innerHTML = '<div class="lh-empty"><i class="fas fa-box-open"></i>Belum ada data penjualan.</div>'; return; }
+    const set = new Set(hari), qty = {};
+    data.forEach(r => {
+        if (!r.isOmzet || !set.has(lhNorm(r.tanggal))) return;
+        lhItems(r.nama).forEach(([k, q]) => { const l = lhLabel(k); qty[l] = (qty[l] || 0) + q; });
+    });
+    const saran = Object.entries(qty)
+        .map(([k, q]) => [k, Math.ceil(q / hari.length * 1.1)])
+        .filter(x => x[1] > 0)
+        .sort((a, b) => b[1] - a[1]);
+    const tampil = sbSemua ? saran : saran.slice(0, 6);
+    el.innerHTML = `<div class="sb-list">${tampil.map(([k, q], i) => `
+            <div class="sb-item">
+                <span class="sb-no">${i + 1}</span>
+                <span class="sb-nama" title="${lhEsc(k)}">${lhEsc(k)}</span>
+                <span class="sb-qty">±${q} <small>pcs</small></span>
+            </div>`).join('')}</div>` +
+        (saran.length > 6 ? `<button class="sb-more" onclick="toggleSaranBelanja()">${sbSemua ? 'Tampilkan 6 teratas' : 'Lihat semua (' + saran.length + ' produk)'}</button>` : '');
+}
+
+/* ===== RINGKASAN MINGGUAN / BULANAN ===== */
+let rkMode = 'minggu';
+let rkPilih = null; // null = periode terbaru
+let rkChart;
+
+function rkHarian(data) {
+    // agregat per tanggal + laba est. (HPP 30 hari, sama dengan laporan harian)
+    const per = {};
+    data.forEach(r => {
+        const t = lhNorm(r.tanggal); if (!t) return;
+        const x = per[t] = per[t] || { masuk: 0, belanja: 0, nabung: 0, trx: 0 };
+        if (r.isOmzet) { x.masuk += r.nomHarga; x.trx++; }
+        else if (String(r.nama || '').toLowerCase().includes('nabung')) x.nabung += r.nomHarga;
+        else x.belanja += r.nomHarga;
+    });
+    const tgl = Object.keys(per).sort((a, b) => lhKey(a) - lhKey(b));
+    const ts = t => { const [d, m, y] = t.split('/').map(Number); return new Date(y, m - 1, d).getTime(); };
+    let j = 0, o = 0, b = 0;
+    tgl.forEach((t, i) => {
+        o += per[t].masuk; b += per[t].belanja;
+        while (ts(tgl[j]) < ts(t) - 29 * 86400000) { o -= per[tgl[j]].masuk; b -= per[tgl[j]].belanja; j++; }
+        const hpp = o ? b / o : null;
+        per[t].laba = hpp === null ? 0 : per[t].masuk * (1 - hpp);
+    });
+    return { per, tgl };
+}
+
+function rkKunci(t, mode) {
+    const [d, m, y] = t.split('/').map(Number);
+    if (mode === 'bulan') return `${y}-${String(m).padStart(2, '0')}`;
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7)); // Senin
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+function rkLabel(k, mode) {
+    const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const BLNP = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    if (mode === 'bulan') { const [y, m] = k.split('-').map(Number); return `${BLNP[m - 1]} ${y}`; }
+    const [y, m, d] = k.split('-').map(Number);
+    const a = new Date(y, m - 1, d), z = new Date(y, m - 1, d + 6);
+    return `${a.getDate()} ${BLN[a.getMonth()]} – ${z.getDate()} ${BLN[z.getMonth()]} ${z.getFullYear()}`;
+}
+
+function rkSetMode(mode) { rkMode = mode; rkPilih = null; renderRingkasan(lhData); }
+function rkGeser(arah) {
+    const keys = rkPeriode(lhData);
+    const cur = rkPilih || keys[keys.length - 1];
+    const i = keys.indexOf(cur) + arah;
+    if (i < 0 || i >= keys.length) return;
+    rkPilih = (i === keys.length - 1) ? null : keys[i];
+    renderRingkasan(lhData);
+}
+function rkPeriode(data) {
+    return [...new Set(data.map(r => lhNorm(r.tanggal)).filter(Boolean).map(t => rkKunci(t, rkMode)))].sort();
+}
+
+function renderRingkasan(data) {
+    const el = document.getElementById('rkBody');
+    if (!el || !data.length) return;
+    document.getElementById('rkTabMinggu').classList.toggle('on', rkMode === 'minggu');
+    document.getElementById('rkTabBulan').classList.toggle('on', rkMode === 'bulan');
+
+    const { per, tgl } = rkHarian(data);
+    const keys = rkPeriode(data);
+    if (rkPilih && !keys.includes(rkPilih)) rkPilih = null;
+    const k = rkPilih || keys[keys.length - 1];
+    const ki = keys.indexOf(k);
+    const berjalan = ki === keys.length - 1;
+    document.getElementById('rkPeriode').innerText = rkLabel(k, rkMode) + (berjalan ? ' · berjalan (dibanding periode lalu s/d hari yg sama)' : '');
+    // posisi hari dalam periode (minggu: 0=Senin; bulan: tanggal)
+    const pos = t => { const [d, m, y] = t.split('/').map(Number); return rkMode === 'bulan' ? d : (new Date(y, m - 1, d).getDay() + 6) % 7; };
+    const tglK = tgl.filter(t => rkKunci(t, rkMode) === k);
+    const batasPos = berjalan && tglK.length ? Math.max(...tglK.map(pos)) : Infinity;
+    document.getElementById('rkPrev').disabled = ki <= 0;
+    document.getElementById('rkNext').disabled = ki >= keys.length - 1;
+
+    const sum = (key, lim = Infinity) => {
+        const s = { masuk: 0, laba: 0, nabung: 0, trx: 0, hari: 0 };
+        tgl.forEach(t => {
+            if (rkKunci(t, rkMode) !== key || pos(t) > lim) return;
+            const x = per[t];
+            s.masuk += x.masuk; s.laba += x.laba; s.nabung += x.nabung; s.trx += x.trx;
+            if (x.masuk > 0) s.hari++;
+        });
+        s.rata = s.hari ? s.masuk / s.hari : 0;
+        return s;
+    };
+    // periode berjalan dibanding periode lalu s/d hari yang sama
+    const now = sum(k), prev = ki > 0 ? sum(keys[ki - 1], batasPos) : null;
+    const lbl = (rkMode === 'bulan' ? 'bulan lalu' : 'minggu lalu');
+    const bd = (c, p) => {
+        if (!prev || p === 0) return '';
+        const q = Math.round((c - p) / Math.abs(p) * 100);
+        if (q === 0) return `<div class="sub flat">= sama dgn ${lbl}</div>`;
+        return `<div class="sub ${q > 0 ? 'up' : 'down'}">${q > 0 ? '▲' : '▼'} ${Math.abs(q)}% vs ${lbl}</div>`;
+    };
+    const box = (icon, l, v, c, sub, cls = '') =>
+        `<div class="lh-kpi" style="--c:${c}"><div class="lbl"><i class="fas ${icon}"></i>${l}</div><div class="val ${cls}">${v}</div>${sub}</div>`;
+    el.innerHTML = `<div class="lh-kpis rk-kpis">
+            ${box('fa-arrow-down', 'Omzet', lhRp(now.masuk), '#10b981', bd(now.masuk, prev && prev.masuk))}
+            ${box('fa-coins', now.laba < 0 ? 'Rugi (est.)' : 'Laba (est.)', lhRp(Math.abs(now.laba)), now.laba < 0 ? '#ef4444' : '#3b82f6', bd(now.laba, prev && prev.laba), now.laba < 0 ? 'neg' : 'pos')}
+            ${box('fa-piggy-bank', 'Nabung', lhRp(now.nabung), '#ff9800', bd(now.nabung, prev && prev.nabung))}
+            ${box('fa-calendar-check', 'Hari Dagang', now.hari + ' hari', '#6366f1', bd(now.hari, prev && prev.hari))}
+            ${box('fa-chart-simple', 'Rata-rata Omzet/Hari', lhRp(now.rata), '#0ea5e9', bd(now.rata, prev && prev.rata))}
+            ${box('fa-receipt', 'Total Transaksi', now.trx + ' transaksi', '#64748b', bd(now.trx, prev && prev.trx))}
+        </div>`;
+
+    // tren nabung kumulatif
+    let kum = 0; const lab = [], val = [];
+    tgl.forEach(t => { if (per[t].nabung > 0 || kum > 0) { kum += per[t].nabung; lab.push(t.split('/').slice(0, 2).join('/')); val.push(kum); } });
+    document.getElementById('rkNabungTotal').innerText = val.length ? `Total ${lhRp(kum)} sejak ${tgl.find(t => per[t].nabung > 0)}` : 'Belum ada data nabung';
+    const ctx = document.getElementById('chartNabung').getContext('2d');
+    if (rkChart) rkChart.destroy();
+    rkChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels: lab, datasets: [{ label: 'Nabung kumulatif', data: val, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.12)', fill: true, tension: .25, pointRadius: 0, borderWidth: 2.5 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => lhRp(c.parsed.y) } } },
+            scales: { x: { ticks: { maxTicksLimit: 7 } }, y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + (v / 1000) + 'rb' } } }
+        }
+    });
 }
 
 function parseToTimestamp(tgl, jamStr) {
