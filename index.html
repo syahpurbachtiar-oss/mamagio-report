@@ -1022,7 +1022,11 @@ function renderSaranBelanja(data, tglPilih) {
     const set = new Set(hari), qty = {};
     data.forEach(r => {
         if (!r.isOmzet || !set.has(lhNorm(r.tanggal))) return;
-        lhItems(r.nama).forEach(([k, q]) => { const l = lhLabel(k); qty[l] = (qty[l] || 0) + q; });
+        lhItems(r.nama).forEach(([k, q]) => {
+            const isi = k.match(/\(isi\s*(\d+)\)/i); // porsi "isi 4" = 4 pcs, digabung dengan versi satuan
+            const l = lhLabel(k.replace(/\s*\(isi\s*\d+\)/i, ''));
+            qty[l] = (qty[l] || 0) + q * (isi ? +isi[1] : 1);
+        });
     });
     const saran = Object.entries(qty)
         .map(([k, q]) => [k, Math.ceil(q / hari.length * 1.1)])
