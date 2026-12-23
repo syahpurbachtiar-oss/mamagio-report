@@ -583,7 +583,7 @@
 
             <div class="lh-card sb-card">
                 <div class="sb-head">
-                    <div class="sb-title"><i class="fas fa-cart-shopping"></i>Saran Belanja Besok</div>
+                    <div class="sb-title"><i class="fas fa-cart-shopping"></i>Perkiraan Kebutuhan Besok</div>
                     <div class="sb-info" id="sbInfo"></div>
                 </div>
                 <div class="sb-body" id="sbBody">
@@ -1016,7 +1016,7 @@ function renderSaranBelanja(data, tglPilih) {
     const batas = tglPilih ? lhKey(tglPilih) : Infinity;
     const hari = tglOmzet.filter(t => lhKey(t) <= batas).slice(-7); // 7 hari dagang terakhir
     document.getElementById('sbInfo').innerText = hari.length
-        ? `Rata-rata ${hari.length} hari dagang terakhir (${hari[0]} – ${hari[hari.length - 1]}) + 10% cadangan`
+        ? `Rata-rata ${hari.length} hari dagang terakhir (${hari[0]} – ${hari[hari.length - 1]}) + 10% cadangan. Kurangi dengan sisa stok.`
         : '';
     if (!hari.length) { el.innerHTML = '<div class="lh-empty"><i class="fas fa-box-open"></i>Belum ada data penjualan.</div>'; return; }
     const set = new Set(hari), qty = {};
